@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>一億分の一</title>
+<style>
+:root{
+  --bg:#f4efe4; --card:#fffdf8; --card2:#faf5ea; --ink:#2b2622; --muted:#7a7066; --line:#e2d9c8;
+  --accent:#b8432f; --accent-ink:#fff; --accent2:#2f6f8f; --good:#2e7d4f; --bad:#b23a3a; --bar:#e8dfcd; --barfill:#8a6d4b;
+  --shadow:0 1px 2px rgba(60,40,20,.08), 0 6px 20px rgba(60,40,20,.06);
+  --serif:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP",serif;
+  --sans:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic","Meiryo",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#1b1916; --card:#25221e; --card2:#2b2723; --ink:#ece5da; --muted:#a69c8f; --line:#3b352e;
+    --accent:#e0735f; --accent-ink:#1b1916; --accent2:#7fb6d1; --good:#6cc28e; --bad:#e58080; --bar:#3a342d; --barfill:#c9a67a;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.25);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#1b1916; --card:#25221e; --card2:#2b2723; --ink:#ece5da; --muted:#a69c8f; --line:#3b352e;
+  --accent:#e0735f; --accent-ink:#1b1916; --accent2:#7fb6d1; --good:#6cc28e; --bad:#e58080; --bar:#3a342d; --barfill:#c9a67a;
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg); color:var(--ink); font-family:var(--sans); line-height:1.75; font-size:15px; -webkit-font-smoothing:antialiased}
+button{font:inherit; color:inherit}
+.wrap{max-width:1180px; margin:0 auto; padding:16px}
+.topbar{display:flex; align-items:center; gap:12px; justify-content:space-between; padding:10px 16px; border-bottom:1px solid var(--line); background:var(--card); position:sticky; top:0; z-index:5}
+.brand{font-family:var(--serif); font-size:20px; letter-spacing:.12em; font-weight:700}
+.brand small{font-family:var(--sans); font-size:11px; letter-spacing:0; color:var(--muted); margin-left:8px; font-weight:400}
+.tb-actions{display:flex; gap:8px}
+.btn{border:1px solid var(--line); background:var(--card); border-radius:10px; padding:8px 14px; cursor:pointer; transition:background .15s, transform .05s}
+.btn:hover{background:var(--card2)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--accent); color:var(--accent-ink); border-color:var(--accent); font-weight:700}
+.btn.primary:hover{filter:brightness(1.05)}
+.btn.small{padding:5px 10px; font-size:13px}
+.layout{display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:18px; align-items:start}
+@media (max-width:880px){ .layout{grid-template-columns:minmax(0,1fr)} }
+.card{background:var(--card); border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow); padding:20px}
+.yearhead{display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 14px; margin:4px 2px 12px}
+.yearhead .y{font-family:var(--serif); font-size:28px; font-weight:700}
+.yearhead .era{color:var(--muted); font-size:14px}
+.yearhead .age{font-size:20px; font-weight:700; color:var(--accent)}
+.yearhead .where{color:var(--muted); font-size:13px; width:100%}
+.progress{height:4px; background:var(--bar); border-radius:4px; overflow:hidden; margin:0 2px 14px}
+.progress>i{display:block; height:100%; background:var(--accent)}
+.notes{font-size:13px; color:var(--muted); margin:-6px 2px 12px}
+.ev-title{display:flex; align-items:center; gap:10px; margin:0 0 10px}
+.ev-title h2{font-family:var(--serif); font-size:22px; margin:0}
+.chip{display:inline-block; font-size:12px; padding:2px 9px; border-radius:999px; border:1px solid var(--line); background:var(--card2); color:var(--muted); white-space:nowrap}
+.chip.season{background:var(--accent2); color:#fff; border-color:transparent}
+.ev-text p{margin:0 0 .6em}
+.choices{display:flex; flex-direction:column; gap:8px; margin-top:16px}
+.choice{text-align:left; border:1px solid var(--line); background:var(--card2); border-radius:12px; padding:12px 14px; cursor:pointer; transition:border-color .15s, background .15s, transform .05s}
+.choice:hover{border-color:var(--accent); background:var(--card)}
+.choice:active{transform:translateY(1px)}
+.choice .n{display:inline-block; width:22px; color:var(--accent); font-weight:700}
+.result{margin-top:14px; padding:14px; border-radius:12px; background:var(--card2); border-left:4px solid var(--accent)}
+.result .picked{font-size:13px; color:var(--muted); margin-bottom:4px}
+.fx{display:flex; flex-wrap:wrap; gap:6px; margin-top:10px}
+.fx span{font-size:12px; padding:2px 8px; border-radius:6px; background:var(--card); border:1px solid var(--line)}
+.fx .up{color:var(--good)} .fx .down{color:var(--bad)}
+.extra{margin-top:8px; font-weight:700; color:var(--accent2)}
+.next{margin-top:16px; display:flex; justify-content:flex-end}
+.summary ul{margin:6px 0 0; padding-left:1.2em}
+.summary li{margin:2px 0}
+.side .card{padding:16px; margin-bottom:14px}
+.side h3{font-size:13px; letter-spacing:.08em; color:var(--muted); margin:0 0 8px; font-weight:700}
+.profile .nm{font-family:var(--serif); font-size:22px; font-weight:700}
+.profile .meta{font-size:13px; color:var(--muted)}
+.bar{display:grid; grid-template-columns:84px 1fr 32px; gap:8px; align-items:center; font-size:13px; margin:4px 0}
+.bar .track{height:8px; background:var(--bar); border-radius:6px; overflow:hidden}
+.bar .track i{display:block; height:100%; background:var(--barfill); border-radius:6px}
+.bar.stat .track i{background:var(--accent)}
+.bar .v{text-align:right; font-variant-numeric:tabular-nums; color:var(--muted)}
+.money{font-size:14px; margin-top:6px}
+.fam{list-style:none; padding:0; margin:0}
+.fam li{padding:7px 0; border-top:1px dashed var(--line); font-size:13px}
+.fam li:first-child{border-top:0}
+.fam .who{font-weight:700}
+.fam .sub{color:var(--muted); font-size:12px}
+.fam .rel{float:right; font-size:12px}
+.fam .gone{opacity:.55}
+.kv{display:grid; grid-template-columns:72px 1fr; gap:2px 8px; font-size:13px}
+.kv dt{color:var(--muted)} .kv dd{margin:0}
+.tags{display:flex; flex-wrap:wrap; gap:5px}
+.title-screen{max-width:640px; margin:8vh auto; text-align:center}
+.title-screen h1{font-family:var(--serif); font-size:clamp(40px,9vw,68px); letter-spacing:.2em; margin:0}
+.title-screen .sub{color:var(--muted); margin:4px 0 24px}
+.title-screen .lead{text-align:left; margin:0 auto 26px}
+.title-screen .btns{display:flex; flex-direction:column; gap:10px; align-items:center}
+.title-screen .btn{min-width:260px; padding:12px 18px; font-size:16px}
+.birth h2{font-family:var(--serif); font-size:24px; margin:0 0 4px}
+.birth .lede{color:var(--muted); margin-bottom:16px}
+.birth section{margin:14px 0; padding-top:12px; border-top:1px solid var(--line)}
+.birth h4{margin:0 0 6px; font-size:14px; color:var(--accent2)}
+.person{margin:6px 0 10px}
+.person b{font-size:15px}
+.person .d{color:var(--muted); font-size:13px}
+.timeline{list-style:none; padding:0; margin:0}
+.timeline li{display:grid; grid-template-columns:76px 1fr; gap:10px; padding:6px 0; border-top:1px solid var(--line)}
+.timeline .t{color:var(--muted); font-size:12px; line-height:1.4}
+.timeline .t b{display:block; color:var(--ink); font-size:14px}
+.timeline .imp3{font-weight:700}
+.timeline .imp1{color:var(--muted)}
+.modal{position:fixed; inset:0; background:rgba(0,0,0,.45); display:none; align-items:flex-start; justify-content:center; padding:5vh 16px; z-index:20; overflow:auto}
+.modal.open{display:flex}
+.modal .card{max-width:720px; width:100%}
+.ending h2{font-family:var(--serif); font-size:28px; margin:0}
+.ending .epitaph{font-family:var(--serif); font-size:18px; color:var(--accent); margin:6px 0 14px}
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+@media (max-width:640px){ .grid2{grid-template-columns:1fr} .card{padding:16px} .wrap{padding:12px} .brand small{display:none} }
+.fade{animation:fade .25s ease}
+@keyframes fade{from{opacity:0; transform:translateY(4px)} to{opacity:1; transform:none}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div class="modal" id="modal"><div class="card" id="modalBody"></div></div>
+<script src="js/data.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/events_family.js"></script>
+<script src="js/events_child.js"></script>
+<script src="js/events_teen.js"></script>
+<script src="js/events_era.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
